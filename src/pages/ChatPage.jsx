@@ -1,21 +1,51 @@
 import React from 'react';
-import { Container, Title, Text, Button, Group } from '@mantine/core';
-import useAuthStore from '../store/authStore.js';
+import { Container, Paper, Grid, Center, Loader, Stack, Text } from '@mantine/core';
+import Navbar from '../components/Navbar.jsx';
+import ChannelsList from '../components/ChannelsList.jsx';
+import MessagesBox from '../components/MessagesBox.jsx';
+import { useChannels, useMessages } from '../api/chatApi.js';
+import useUiStore from '../store/uiStore.js';
 
 const ChatPage = () => {
-    const username = useAuthStore((state) => state.username);
-    const logout = useAuthStore((state) => state.logout);
+    const { data: channels = [], isLoading: isChannelsLoading, isError: isChannelsError } = useChannels();
+    const { data: messages = [], isLoading: isMessagesLoading, isError: isMessagesError } = useMessages();
+    const currentChannelId = useUiStore((state) => state.currentChannelId);
+
+    if (isChannelsLoading || isMessagesLoading) {
+        return (
+            <Center h="100vh">
+                <Loader size="lg" />
+            </Center>
+        );
+    }
+
+    if (isChannelsError || isMessagesError) {
+        return (
+            <Center h="100vh">
+                <Text c="red">Ошибка загрузки данных. Попробуйте обновить страницу.</Text>
+            </Center>
+        );
+    }
+
+    const currentChannel = channels.find((ch) => ch.id === currentChannelId) || channels[0];
+    const channelMessages = messages.filter((msg) => msg.channelId === currentChannel?.id);
 
     return (
-        <Container size="md" py="xl">
-            <Group justify="space-between">
-                <Title order={1}>Чат</Title>
-                <Button variant="outline" onClick={logout}>
-                    Выйти ({username})
-                </Button>
-            </Group>
-            <Text mt="md">Здесь скоро появятся каналы и сообщения.</Text>
-        </Container>
+        <Stack h="100vh" gap={0} bg="gray.1">
+            <Navbar />
+            <Container size="xl" py="md" flex={1} w="100%" style={{ overflow: 'hidden' }}>
+                <Paper withBorder shadow="sm" h="100%" style={{ overflow: 'hidden' }}>
+                    <Grid h="100%" gutter={0} styles={{ inner: { height: '100%' } }}>
+                        <Grid.Col span={{ base: 4, sm: 3 }} h="100%">
+                            <ChannelsList channels={channels} />
+                        </Grid.Col>
+                        <Grid.Col span={{ base: 8, sm: 9 }} h="100%">
+                            <MessagesBox currentChannel={currentChannel} messages={channelMessages} />
+                        </Grid.Col>
+                    </Grid>
+                </Paper>
+            </Container>
+        </Stack>
     );
 };
 
