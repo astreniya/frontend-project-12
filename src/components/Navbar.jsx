@@ -17,9 +17,6 @@ const Navbar = () => {
                     <Anchor component={Link} to={routes.pages.chat} fw={700} size="lg" c="dark" underline="never">
                         {t('navbar.brand')}
                     </Anchor>
-                    <Button color="red" onClick={() => { throw new Error('Test Sentry error'); }}>
-                        Break the world
-                    </Button>
                     {token && (
                         <Button onClick={logout}>
                             {t('navbar.logout')}
