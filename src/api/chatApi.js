@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import useAuthStore from '../store/authStore.js';
 import routes from '../routes.js';
 
@@ -35,6 +35,13 @@ export const useMessages = () => useQuery({
     queryKey: ['messages'],
     queryFn: async () => {
         const { data } = await apiClient.get(routes.messagesPath());
+        return data;
+    },
+});
+
+export const useSendMessage = () => useMutation({
+    mutationFn: async (newMessage) => {
+        const { data } = await apiClient.post(routes.messagesPath(), newMessage);
         return data;
     },
 });
