@@ -1,8 +1,7 @@
-import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Stack, Group, Text, Button, ActionIcon, ScrollArea, Menu } from '@mantine/core';
-import { IconPlus, IconChevronDown, IconTrash, IconEdit } from '@tabler/icons-react';
-import useUiStore from '../store/uiStore.js';
+import { Stack, Group, Text, Button, ScrollArea, Menu } from '@mantine/core';
+import { IconChevronDown, IconTrash, IconEdit } from '@tabler/icons-react';
+import { useUiStore } from '../store/StoreContext.jsx';
 
 const ChannelsList = ({ channels }) => {
     const { t } = useTranslation();
@@ -14,14 +13,13 @@ const ChannelsList = ({ channels }) => {
         <Stack h="100%" p="md" bg="gray.0" style={{ borderRight: '1px solid var(--mantine-color-gray-3)' }}>
             <Group justify="space-between" px="xs">
                 <Text fw={700} size="sm">{t('chat.channels')}</Text>
-                <ActionIcon
+                <Button
                     variant="outline"
-                    size="sm"
-                    aria-label={t('chat.addChannel')}
+                    size="compact-xs"
                     onClick={() => openModal('adding')}
                 >
-                    <IconPlus size={14} />
-                </ActionIcon>
+                    {t('chat.addChannel')}
+                </Button>
             </Group>
 
             <ScrollArea flex={1}>

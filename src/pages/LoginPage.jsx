@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
@@ -15,8 +15,9 @@ import {
     Anchor,
     Divider,
 } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import Navbar from '../components/Navbar.jsx';
-import useAuthStore from '../store/authStore.js';
+import { useAuthStore } from '../store/StoreContext.jsx';
 import routes from '../routes.js';
 
 const LoginPage = () => {
@@ -30,6 +31,12 @@ const LoginPage = () => {
     useEffect(() => {
         inputRef.current?.focus();
     }, []);
+
+    useEffect(() => {
+        if (authFailed) {
+            inputRef.current?.select();
+        }
+    }, [authFailed]);
 
     const form = useForm({
         initialValues: {
@@ -50,10 +57,12 @@ const LoginPage = () => {
             setIsSubmitting(false);
             if (error.isAxiosError && error.response?.status === 401) {
                 setAuthFailed(true);
-                inputRef.current?.select();
                 return;
             }
-            throw error;
+            notifications.show({
+                message: t('notifications.networkError'),
+                color: 'red',
+            });
         }
     };
 

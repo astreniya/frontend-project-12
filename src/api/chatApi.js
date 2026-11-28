@@ -1,71 +1,98 @@
+import { createContext, useContext } from 'react';
 import axios from 'axios';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import useAuthStore from '../store/authStore.js';
 import routes from '../routes.js';
 
-const apiClient = axios.create();
+export const ApiContext = createContext(null);
 
-apiClient.interceptors.request.use((config) => {
-    const { token } = useAuthStore.getState();
-    if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-});
+export const createApiClient = (authStore) => {
+    const apiClient = axios.create();
 
-apiClient.interceptors.response.use(
-    (response) => response,
-    (error) => {
-        if (error.response?.status === 401) {
-            useAuthStore.getState().logout();
+    apiClient.interceptors.request.use((config) => {
+        const { token } = authStore.getState();
+        if (token) {
+            config.headers.Authorization = `Bearer ${token}`;
         }
-        return Promise.reject(error);
-    },
-);
+        return config;
+    });
 
-export const useChannels = () => useQuery({
-    queryKey: ['channels'],
-    queryFn: async () => {
-        const { data } = await apiClient.get(routes.channelsPath());
-        return data;
-    },
-});
+    apiClient.interceptors.response.use(
+        (response) => response,
+        (error) => {
+            if (error.response?.status === 401) {
+                authStore.getState().logout();
+            }
+            return Promise.reject(error);
+        },
+    );
 
-export const useMessages = () => useQuery({
-    queryKey: ['messages'],
-    queryFn: async () => {
-        const { data } = await apiClient.get(routes.messagesPath());
-        return data;
-    },
-});
+    return apiClient;
+};
 
-export const useSendMessage = () => useMutation({
-    mutationFn: async (newMessage) => {
-        const { data } = await apiClient.post(routes.messagesPath(), newMessage);
-        return data;
-    },
-});
+export const useApiClient = () => {
+    const client = useContext(ApiContext);
+    if (!client) throw new Error('Missing ApiProvider');
+    return client;
+};
 
-export const useAddChannel = () => useMutation({
-    mutationFn: async (name) => {
-        const { data } = await apiClient.post(routes.channelsPath(), { name });
-        return data;
-    },
-});
+export const useChannels = () => {
+    const apiClient = useApiClient();
+    return useQuery({
+        queryKey: ['channels'],
+        queryFn: async () => {
+            const { data } = await apiClient.get(routes.channelsPath());
+            return data;
+        },
+    });
+};
 
-export const useRemoveChannel = () => useMutation({
-    mutationFn: async (id) => {
-        const { data } = await apiClient.delete(routes.channelPath(id));
-        return data;
-    },
-});
+export const useMessages = () => {
+    const apiClient = useApiClient();
+    return useQuery({
+        queryKey: ['messages'],
+        queryFn: async () => {
+            const { data } = await apiClient.get(routes.messagesPath());
+            return data;
+        },
+    });
+};
 
-export const useRenameChannel = () => useMutation({
-    mutationFn: async ({ id, name }) => {
-        const { data } = await apiClient.patch(routes.channelPath(id), { name });
-        return data;
-    },
-});
+export const useSendMessage = () => {
+    const apiClient = useApiClient();
+    return useMutation({
+        mutationFn: async (newMessage) => {
+            const { data } = await apiClient.post(routes.messagesPath(), newMessage);
+            return data;
+        },
+    });
+};
 
+export const useAddChannel = () => {
+    const apiClient = useApiClient();
+    return useMutation({
+        mutationFn: async (name) => {
+            const { data } = await apiClient.post(routes.channelsPath(), { name });
+            return data;
+        },
+    });
+};
 
-export default apiClient;
+export const useRemoveChannel = () => {
+    const apiClient = useApiClient();
+    return useMutation({
+        mutationFn: async (id) => {
+            const { data } = await apiClient.delete(routes.channelPath(id));
+            return data;
+        },
+    });
+};
+
+export const useRenameChannel = () => {
+    const apiClient = useApiClient();
+    return useMutation({
+        mutationFn: async ({ id, name }) => {
+            const { data } = await apiClient.patch(routes.channelPath(id), { name });
+            return data;
+        },
+    });
+};

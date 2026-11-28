@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import leoProfanity from 'leo-profanity';
 import { Stack, Box, Text, ScrollArea, TextInput, ActionIcon, Group } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconSend } from '@tabler/icons-react';
 import { useSendMessage } from '../api/chatApi.js';
-import useAuthStore from '../store/authStore.js';
+import { useAuthStore } from '../store/StoreContext.jsx';
 
 const MessagesBox = ({ currentChannel, messages }) => {
     const { t } = useTranslation();
@@ -45,7 +45,7 @@ const MessagesBox = ({ currentChannel, messages }) => {
                 username,
             });
             setBody('');
-        } catch (error) {
+        } catch {
             setSendError(t('chat.sendError'));
             notifications.show({
                 message: t('notifications.networkError'),

@@ -1,10 +1,9 @@
-import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import ChatPage from './pages/ChatPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import SignupPage from './pages/SignupPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
-import useAuthStore from './store/authStore.js';
+import { useAuthStore } from './store/StoreContext.jsx';
 import routes from './routes.js';
 
 const PrivateRoute = ({ children }) => {

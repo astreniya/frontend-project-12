@@ -1,4 +1,3 @@
-import React from 'react';
 import i18next from 'i18next';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import { MantineProvider, Center, Text } from '@mantine/core';
@@ -10,7 +9,10 @@ import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
 import App from './App.jsx';
 import resources from './locales/index.js';
-import useUiStore from './store/uiStore.js';
+import createAuthStore from './store/authStore.js';
+import createUiStore from './store/uiStore.js';
+import { StoreContext } from './store/StoreContext.jsx';
+import { ApiContext, createApiClient } from './api/chatApi.js';
 
 const init = async (socket) => {
     const sentryDsn = import.meta.env.VITE_SENTRY_DSN;
@@ -42,6 +44,9 @@ const init = async (socket) => {
             },
         });
 
+    const authStore = createAuthStore();
+    const uiStore = createUiStore();
+    const apiClient = createApiClient(authStore);
     const queryClient = new QueryClient();
 
     socket.on('newMessage', (newMessage) => {
@@ -66,7 +71,7 @@ const init = async (socket) => {
             oldMessages.filter((msg) => msg.channelId !== id)
         ));
 
-        const { currentChannelId, resetCurrentChannelId } = useUiStore.getState();
+        const { currentChannelId, resetCurrentChannelId } = uiStore.getState();
         if (currentChannelId === id) {
             resetCurrentChannelId();
         }
@@ -86,14 +91,18 @@ const init = async (socket) => {
                 </Center>
             )}
         >
-            <I18nextProvider i18n={i18n}>
-                <QueryClientProvider client={queryClient}>
-                    <MantineProvider>
-                        <Notifications position="top-right" />
-                        <App />
-                    </MantineProvider>
-                </QueryClientProvider>
-            </I18nextProvider>
+            <StoreContext.Provider value={{ authStore, uiStore }}>
+                <ApiContext.Provider value={apiClient}>
+                    <I18nextProvider i18n={i18n}>
+                        <QueryClientProvider client={queryClient}>
+                            <MantineProvider>
+                                <Notifications position="top-right" />
+                                <App />
+                            </MantineProvider>
+                        </QueryClientProvider>
+                    </I18nextProvider>
+                </ApiContext.Provider>
+            </StoreContext.Provider>
         </Sentry.ErrorBoundary>
     );
 };

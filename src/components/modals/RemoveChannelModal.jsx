@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Text, Button, Group, Stack } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
@@ -19,7 +19,7 @@ const RemoveChannelModal = ({ opened, onClose, channel }) => {
                 color: 'green',
             });
             onClose();
-        } catch (err) {
+        } catch {
             setError(t('modals.remove.networkError'));
             notifications.show({
                 message: t('notifications.networkError'),

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Container, Paper, Grid, Center, Loader, Stack, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
@@ -7,7 +7,7 @@ import ChannelsList from '../components/ChannelsList.jsx';
 import MessagesBox from '../components/MessagesBox.jsx';
 import ChannelModals from '../components/modals/ChannelModals.jsx';
 import { useChannels, useMessages } from '../api/chatApi.js';
-import useUiStore from '../store/uiStore.js';
+import { useUiStore } from '../store/StoreContext.jsx';
 
 const ChatPage = () => {
     const { t } = useTranslation();

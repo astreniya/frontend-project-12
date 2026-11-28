@@ -1,7 +1,7 @@
-import { create } from 'zustand';
+import { createStore } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-const useAuthStore = create(
+const createAuthStore = () => createStore(
     persist(
         (set) => ({
             token: null,
@@ -10,9 +10,9 @@ const useAuthStore = create(
             logout: () => set({ token: null, username: null }),
         }),
         {
-            name: 'userId', // ключ в localStorage
+            name: 'userId',
         },
     ),
 );
 
-export default useAuthStore;
+export default createAuthStore;

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import leoProfanity from 'leo-profanity';
 import { Modal, TextInput, Button, Group, Stack } from '@mantine/core';
@@ -33,13 +33,15 @@ const RenameChannelModal = ({ opened, onClose, channel }) => {
         },
     });
 
+    const { setValues, clearErrors } = form;
+
     useEffect(() => {
         if (opened && channel) {
-            form.setValues({ name: channel.name });
-            form.clearErrors();
+            setValues({ name: channel.name });
+            clearErrors();
             setTimeout(() => inputRef.current?.select(), 0);
         }
-    }, [opened, channel]);
+    }, [opened, channel, setValues, clearErrors]);
 
     const handleSubmit = async (values) => {
         if (!channel) return;
@@ -51,7 +53,7 @@ const RenameChannelModal = ({ opened, onClose, channel }) => {
                 color: 'green',
             });
             onClose();
-        } catch (error) {
+        } catch {
             form.setFieldError('name', t('modals.rename.networkError'));
             notifications.show({
                 message: t('notifications.networkError'),

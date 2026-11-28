@@ -1,11 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import leoProfanity from 'leo-profanity';
 import { Modal, TextInput, Button, Group, Stack } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
 import { useAddChannel, useChannels } from '../../api/chatApi.js';
-import useUiStore from '../../store/uiStore.js';
+import { useUiStore } from '../../store/StoreContext.jsx';
 
 const AddChannelModal = ({ opened, onClose }) => {
     const { t } = useTranslation();
@@ -33,12 +33,14 @@ const AddChannelModal = ({ opened, onClose }) => {
         },
     });
 
+    const { reset } = form;
+
     useEffect(() => {
         if (opened) {
-            form.reset();
+            reset();
             setTimeout(() => inputRef.current?.focus(), 0);
         }
-    }, [opened]);
+    }, [opened, reset]);
 
     const handleSubmit = async (values) => {
         const cleanedName = leoProfanity.clean(values.name.trim());
@@ -50,7 +52,7 @@ const AddChannelModal = ({ opened, onClose }) => {
                 color: 'green',
             });
             onClose();
-        } catch (error) {
+        } catch {
             form.setFieldError('name', t('modals.add.networkError'));
             notifications.show({
                 message: t('notifications.networkError'),

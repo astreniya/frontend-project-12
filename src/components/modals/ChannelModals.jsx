@@ -1,5 +1,4 @@
-import React from 'react';
-import useUiStore from '../../store/uiStore.js';
+import { useUiStore } from '../../store/StoreContext.jsx';
 import AddChannelModal from './AddChannelModal.jsx';
 import RenameChannelModal from './RenameChannelModal.jsx';
 import RemoveChannelModal from './RemoveChannelModal.jsx';

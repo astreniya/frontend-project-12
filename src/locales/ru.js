@@ -28,7 +28,7 @@ export default {
         },
         chat: {
             channels: 'Каналы',
-            addChannel: 'Добавить канал',
+            addChannel: '+',
             channelMenu: 'Управление каналом',
             remove: 'Удалить',
             rename: 'Переименовать',
