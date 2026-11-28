@@ -1,11 +1,14 @@
 import React from 'react';
+import { MantineProvider } from '@mantine/core';
+import '@mantine/core/styles.css';
 import App from './App.jsx';
 
-// Функция обязательно должна быть асинхронной (async),
-// так как позже внутри появится инициализация i18next
 const init = async (socket) => {
-    // Здесь позже будет настройка i18next, Redux/Zustand и подписка на сокет
-    return <App />;
+    return (
+        <MantineProvider>
+            <App />
+        </MantineProvider>
+    );
 };
 
 export default init;
