@@ -40,7 +40,9 @@ const ChannelsList = ({ channels }) => {
                                     onClick={() => setCurrentChannelId(channel.id)}
                                     styles={{ label: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }}
                                 >
-                                    # {channel.name}
+                                    <span>#</span>
+                                    {' '}
+                                    <span>{channel.name}</span>
                                 </Button>
                             );
                         }
@@ -56,7 +58,9 @@ const ChannelsList = ({ channels }) => {
                                     onClick={() => setCurrentChannelId(channel.id)}
                                     styles={{ label: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }}
                                 >
-                                    # {channel.name}
+                                    <span>#</span>
+                                    {' '}
+                                    <span>{channel.name}</span>
                                 </Button>
 
                                 <Menu position="bottom-end" withinPortal>
