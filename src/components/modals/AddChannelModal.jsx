@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, TextInput, Button, Group, Stack } from '@mantine/core';
 import { useForm } from '@mantine/form';
+import { notifications } from '@mantine/notifications';
 import { useAddChannel, useChannels } from '../../api/chatApi.js';
 import useUiStore from '../../store/uiStore.js';
 
@@ -41,9 +42,17 @@ const AddChannelModal = ({ opened, onClose }) => {
         try {
             const createdChannel = await addChannel(values.name.trim());
             setCurrentChannelId(createdChannel.id);
+            notifications.show({
+                message: t('notifications.channelCreated'),
+                color: 'green',
+            });
             onClose();
         } catch (error) {
             form.setFieldError('name', t('modals.add.networkError'));
+            notifications.show({
+                message: t('notifications.networkError'),
+                color: 'red',
+            });
         }
     };
 

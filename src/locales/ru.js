@@ -75,5 +75,12 @@ export default {
             link: 'главную страницу',
             button: 'На главную',
         },
+        notifications: {
+            channelCreated: 'Канал создан',
+            channelRenamed: 'Канал переименован',
+            channelRemoved: 'Канал удалён',
+            loadError: 'Ошибка загрузки данных',
+            networkError: 'Ошибка соединения',
+        },
     },
 };

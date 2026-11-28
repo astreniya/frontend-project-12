@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, TextInput, Button, Group, Stack } from '@mantine/core';
 import { useForm } from '@mantine/form';
+import { notifications } from '@mantine/notifications';
 import { useRenameChannel, useChannels } from '../../api/chatApi.js';
 
 const RenameChannelModal = ({ opened, onClose, channel }) => {
@@ -42,9 +43,17 @@ const RenameChannelModal = ({ opened, onClose, channel }) => {
         if (!channel) return;
         try {
             await renameChannel({ id: channel.id, name: values.name.trim() });
+            notifications.show({
+                message: t('notifications.channelRenamed'),
+                color: 'green',
+            });
             onClose();
         } catch (error) {
             form.setFieldError('name', t('modals.rename.networkError'));
+            notifications.show({
+                message: t('notifications.networkError'),
+                color: 'red',
+            });
         }
     };
 

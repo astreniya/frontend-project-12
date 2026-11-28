@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Stack, Box, Text, ScrollArea, TextInput, ActionIcon, Group } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { IconSend } from '@tabler/icons-react';
 import { useSendMessage } from '../api/chatApi.js';
 import useAuthStore from '../store/authStore.js';
@@ -44,6 +45,10 @@ const MessagesBox = ({ currentChannel, messages }) => {
             setBody('');
         } catch (error) {
             setSendError(t('chat.sendError'));
+            notifications.show({
+                message: t('notifications.networkError'),
+                color: 'red',
+            });
         }
     };
 

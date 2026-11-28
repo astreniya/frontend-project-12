@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Container, Paper, Grid, Center, Loader, Stack, Text } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import Navbar from '../components/Navbar.jsx';
 import ChannelsList from '../components/ChannelsList.jsx';
 import MessagesBox from '../components/MessagesBox.jsx';
@@ -24,6 +25,15 @@ const ChatPage = () => {
     } = useMessages();
 
     const currentChannelId = useUiStore((state) => state.currentChannelId);
+
+    useEffect(() => {
+        if (isChannelsError || isMessagesError) {
+            notifications.show({
+                message: t('notifications.loadError'),
+                color: 'red',
+            });
+        }
+    }, [isChannelsError, isMessagesError, t]);
 
     if (isChannelsLoading || isMessagesLoading) {
         return (

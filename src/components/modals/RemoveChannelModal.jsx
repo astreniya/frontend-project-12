@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Text, Button, Group, Stack } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { useRemoveChannel } from '../../api/chatApi.js';
 
 const RemoveChannelModal = ({ opened, onClose, channel }) => {
@@ -13,9 +14,17 @@ const RemoveChannelModal = ({ opened, onClose, channel }) => {
         setError(null);
         try {
             await removeChannel(channel.id);
+            notifications.show({
+                message: t('notifications.channelRemoved'),
+                color: 'green',
+            });
             onClose();
         } catch (err) {
             setError(t('modals.remove.networkError'));
+            notifications.show({
+                message: t('notifications.networkError'),
+                color: 'red',
+            });
         }
     };
 
