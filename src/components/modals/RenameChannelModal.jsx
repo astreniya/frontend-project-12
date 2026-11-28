@@ -1,9 +1,11 @@
 import React, { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Modal, TextInput, Button, Group, Stack } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useRenameChannel, useChannels } from '../../api/chatApi.js';
 
 const RenameChannelModal = ({ opened, onClose, channel }) => {
+    const { t } = useTranslation();
     const { data: channels = [] } = useChannels();
     const { mutateAsync: renameChannel, isPending } = useRenameChannel();
     const inputRef = useRef(null);
@@ -18,10 +20,10 @@ const RenameChannelModal = ({ opened, onClose, channel }) => {
             name: (value) => {
                 const trimmed = value.trim();
                 if (trimmed.length < 3 || trimmed.length > 20) {
-                    return 'От 3 до 20 символов';
+                    return t('validation.range3to20');
                 }
                 if (channelNames.includes(trimmed)) {
-                    return 'Должно быть уникальным';
+                    return t('validation.unique');
                 }
                 return null;
             },
@@ -42,27 +44,27 @@ const RenameChannelModal = ({ opened, onClose, channel }) => {
             await renameChannel({ id: channel.id, name: values.name.trim() });
             onClose();
         } catch (error) {
-            form.setFieldError('name', 'Ошибка сети при переименовании канала');
+            form.setFieldError('name', t('modals.rename.networkError'));
         }
     };
 
     return (
-        <Modal opened={opened} onClose={onClose} title="Переименовать канал" centered>
+        <Modal opened={opened} onClose={onClose} title={t('modals.rename.title')} centered>
             <form onSubmit={form.onSubmit(handleSubmit)}>
                 <Stack>
                     <TextInput
                         ref={inputRef}
-                        label="Имя канала"
-                        aria-label="Имя канала"
+                        label={t('modals.channelName')}
+                        aria-label={t('modals.channelName')}
                         disabled={isPending}
                         {...form.getInputProps('name')}
                     />
                     <Group justify="flex-end">
                         <Button variant="default" onClick={onClose} disabled={isPending}>
-                            Отменить
+                            {t('modals.cancel')}
                         </Button>
                         <Button type="submit" loading={isPending}>
-                            Отправить
+                            {t('modals.submit')}
                         </Button>
                     </Group>
                 </Stack>

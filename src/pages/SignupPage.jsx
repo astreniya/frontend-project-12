@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import { useForm } from '@mantine/form';
 import {
@@ -17,6 +18,7 @@ import useAuthStore from '../store/authStore.js';
 import routes from '../routes.js';
 
 const SignupPage = () => {
+    const { t } = useTranslation();
     const [registrationFailed, setRegistrationFailed] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const login = useAuthStore((state) => state.login);
@@ -37,28 +39,28 @@ const SignupPage = () => {
             username: (value) => {
                 const trimmed = value.trim();
                 if (!trimmed) {
-                    return 'Обязательное поле';
+                    return t('validation.required');
                 }
                 if (trimmed.length < 3 || trimmed.length > 20) {
-                    return 'От 3 до 20 символов';
+                    return t('validation.range3to20');
                 }
                 return null;
             },
             password: (value) => {
                 if (!value) {
-                    return 'Обязательное поле';
+                    return t('validation.required');
                 }
                 if (value.length < 6) {
-                    return 'Не менее 6 символов';
+                    return t('validation.min6');
                 }
                 return null;
             },
             confirmPassword: (value, values) => {
                 if (!value) {
-                    return 'Обязательное поле';
+                    return t('validation.required');
                 }
                 if (value !== values.password) {
-                    return 'Пароли должны совпадать';
+                    return t('validation.passwordMatch');
                 }
                 return null;
             },
@@ -93,31 +95,31 @@ const SignupPage = () => {
             <Container size={420} my="auto" w="100%">
                 <Paper withBorder shadow="md" p={30} radius="md">
                     <Title order={2} ta="center" mb="lg">
-                        Регистрация
+                        {t('signup.title')}
                     </Title>
 
                     <form onSubmit={form.onSubmit(handleSubmit)}>
                         <Stack>
                             <TextInput
                                 ref={inputRef}
-                                label="Имя пользователя"
-                                placeholder="От 3 до 20 символов"
+                                label={t('signup.username')}
+                                placeholder={t('signup.usernamePlaceholder')}
                                 disabled={isSubmitting}
                                 {...form.getInputProps('username')}
                                 error={form.errors.username || registrationFailed}
                             />
 
                             <PasswordInput
-                                label="Пароль"
-                                placeholder="Не менее 6 символов"
+                                label={t('signup.password')}
+                                placeholder={t('signup.passwordPlaceholder')}
                                 disabled={isSubmitting}
                                 {...form.getInputProps('password')}
                                 error={form.errors.password || registrationFailed}
                             />
 
                             <PasswordInput
-                                label="Подтвердите пароль"
-                                placeholder="Пароли должны совпадать"
+                                label={t('signup.confirmPassword')}
+                                placeholder={t('signup.confirmPasswordPlaceholder')}
                                 disabled={isSubmitting}
                                 {...form.getInputProps('confirmPassword')}
                                 error={form.errors.confirmPassword || registrationFailed}
@@ -125,12 +127,12 @@ const SignupPage = () => {
 
                             {registrationFailed && (
                                 <Text c="red" size="sm">
-                                    Такой пользователь уже существует
+                                    {t('signup.userExists')}
                                 </Text>
                             )}
 
                             <Button type="submit" fullWidth mt="md" loading={isSubmitting}>
-                                Зарегистрироваться
+                                {t('signup.submit')}
                             </Button>
                         </Stack>
                     </form>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import { useForm } from '@mantine/form';
 import {
@@ -19,6 +20,7 @@ import useAuthStore from '../store/authStore.js';
 import routes from '../routes.js';
 
 const LoginPage = () => {
+    const { t } = useTranslation();
     const [authFailed, setAuthFailed] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const login = useAuthStore((state) => state.login);
@@ -61,15 +63,15 @@ const LoginPage = () => {
             <Container size={420} my="auto" w="100%">
                 <Paper withBorder shadow="md" p={30} radius="md">
                     <Title order={2} ta="center" mb="lg">
-                        Войти
+                        {t('login.title')}
                     </Title>
 
                     <form onSubmit={form.onSubmit(handleSubmit)}>
                         <Stack>
                             <TextInput
                                 ref={inputRef}
-                                label="Ваш ник"
-                                placeholder="Введите имя пользователя"
+                                label={t('login.username')}
+                                placeholder={t('login.usernamePlaceholder')}
                                 required
                                 error={authFailed}
                                 disabled={isSubmitting}
@@ -77,8 +79,8 @@ const LoginPage = () => {
                             />
 
                             <PasswordInput
-                                label="Пароль"
-                                placeholder="Введите пароль"
+                                label={t('login.password')}
+                                placeholder={t('login.passwordPlaceholder')}
                                 required
                                 error={authFailed}
                                 disabled={isSubmitting}
@@ -87,12 +89,12 @@ const LoginPage = () => {
 
                             {authFailed && (
                                 <Text c="red" size="sm">
-                                    Неверные имя пользователя или пароль
+                                    {t('login.authFailed')}
                                 </Text>
                             )}
 
                             <Button type="submit" fullWidth mt="md" loading={isSubmitting}>
-                                Войти
+                                {t('login.submit')}
                             </Button>
                         </Stack>
                     </form>
@@ -100,9 +102,9 @@ const LoginPage = () => {
                     <Divider my="lg" />
 
                     <Text ta="center" size="sm">
-                        Нет аккаунта?{' '}
+                        {t('login.noAccount')}{' '}
                         <Anchor component={Link} to={routes.pages.signup}>
-                            Регистрация
+                            {t('login.signupLink')}
                         </Anchor>
                     </Text>
                 </Paper>

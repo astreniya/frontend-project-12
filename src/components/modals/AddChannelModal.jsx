@@ -1,10 +1,12 @@
 import React, { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Modal, TextInput, Button, Group, Stack } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useAddChannel, useChannels } from '../../api/chatApi.js';
 import useUiStore from '../../store/uiStore.js';
 
 const AddChannelModal = ({ opened, onClose }) => {
+    const { t } = useTranslation();
     const { data: channels = [] } = useChannels();
     const { mutateAsync: addChannel, isPending } = useAddChannel();
     const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId);
@@ -18,10 +20,10 @@ const AddChannelModal = ({ opened, onClose }) => {
             name: (value) => {
                 const trimmed = value.trim();
                 if (trimmed.length < 3 || trimmed.length > 20) {
-                    return 'От 3 до 20 символов';
+                    return t('validation.range3to20');
                 }
                 if (channelNames.includes(trimmed)) {
-                    return 'Должно быть уникальным';
+                    return t('validation.unique');
                 }
                 return null;
             },
@@ -41,28 +43,28 @@ const AddChannelModal = ({ opened, onClose }) => {
             setCurrentChannelId(createdChannel.id);
             onClose();
         } catch (error) {
-            form.setFieldError('name', 'Ошибка сети при создании канала');
+            form.setFieldError('name', t('modals.add.networkError'));
         }
     };
 
     return (
-        <Modal opened={opened} onClose={onClose} title="Добавить канал" centered>
+        <Modal opened={opened} onClose={onClose} title={t('modals.add.title')} centered>
             <form onSubmit={form.onSubmit(handleSubmit)}>
                 <Stack>
                     <TextInput
                         ref={inputRef}
-                        label="Имя канала"
-                        aria-label="Имя канала"
-                        placeholder="Введите название канала"
+                        label={t('modals.channelName')}
+                        aria-label={t('modals.channelName')}
+                        placeholder={t('modals.channelNamePlaceholder')}
                         disabled={isPending}
                         {...form.getInputProps('name')}
                     />
                     <Group justify="flex-end">
                         <Button variant="default" onClick={onClose} disabled={isPending}>
-                            Отменить
+                            {t('modals.cancel')}
                         </Button>
                         <Button type="submit" loading={isPending}>
-                            Отправить
+                            {t('modals.submit')}
                         </Button>
                     </Group>
                 </Stack>

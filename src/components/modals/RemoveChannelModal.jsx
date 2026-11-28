@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Modal, Text, Button, Group, Stack } from '@mantine/core';
 import { useRemoveChannel } from '../../api/chatApi.js';
 
 const RemoveChannelModal = ({ opened, onClose, channel }) => {
+    const { t } = useTranslation();
     const { mutateAsync: removeChannel, isPending } = useRemoveChannel();
     const [error, setError] = useState(null);
 
@@ -13,21 +15,21 @@ const RemoveChannelModal = ({ opened, onClose, channel }) => {
             await removeChannel(channel.id);
             onClose();
         } catch (err) {
-            setError('Ошибка сети при удалении канала');
+            setError(t('modals.remove.networkError'));
         }
     };
 
     return (
-        <Modal opened={opened} onClose={onClose} title="Удалить канал" centered>
+        <Modal opened={opened} onClose={onClose} title={t('modals.remove.title')} centered>
             <Stack>
-                <Text>Уверены?</Text>
+                <Text>{t('modals.remove.body')}</Text>
                 {error && <Text c="red" size="sm">{error}</Text>}
                 <Group justify="flex-end">
                     <Button variant="default" onClick={onClose} disabled={isPending}>
-                        Отменить
+                        {t('modals.cancel')}
                     </Button>
                     <Button color="red" onClick={handleRemove} loading={isPending}>
-                        Удалить
+                        {t('modals.confirmRemove')}
                     </Button>
                 </Group>
             </Stack>

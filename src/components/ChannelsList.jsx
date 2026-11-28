@@ -1,9 +1,11 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Stack, Group, Text, Button, ActionIcon, ScrollArea, Menu } from '@mantine/core';
 import { IconPlus, IconChevronDown, IconTrash, IconEdit } from '@tabler/icons-react';
 import useUiStore from '../store/uiStore.js';
 
 const ChannelsList = ({ channels }) => {
+    const { t } = useTranslation();
     const currentChannelId = useUiStore((state) => state.currentChannelId);
     const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId);
     const openModal = useUiStore((state) => state.openModal);
@@ -11,11 +13,11 @@ const ChannelsList = ({ channels }) => {
     return (
         <Stack h="100%" p="md" bg="gray.0" style={{ borderRight: '1px solid var(--mantine-color-gray-3)' }}>
             <Group justify="space-between" px="xs">
-                <Text fw={700} size="sm">Каналы</Text>
+                <Text fw={700} size="sm">{t('chat.channels')}</Text>
                 <ActionIcon
                     variant="outline"
                     size="sm"
-                    aria-label="Добавить канал"
+                    aria-label={t('chat.addChannel')}
                     onClick={() => openModal('adding')}
                 >
                     <IconPlus size={14} />
@@ -65,7 +67,7 @@ const ChannelsList = ({ channels }) => {
                                             variant={variant}
                                             color={color}
                                             px="xs"
-                                            aria-label="Управление каналом"
+                                            aria-label={t('chat.channelMenu')}
                                         >
                                             <IconChevronDown size={14} />
                                         </Button>
@@ -77,13 +79,13 @@ const ChannelsList = ({ channels }) => {
                                             leftSection={<IconTrash size={14} />}
                                             onClick={() => openModal('removing', channel)}
                                         >
-                                            Удалить
+                                            {t('chat.remove')}
                                         </Menu.Item>
                                         <Menu.Item
                                             leftSection={<IconEdit size={14} />}
                                             onClick={() => openModal('renaming', channel)}
                                         >
-                                            Переименовать
+                                            {t('chat.rename')}
                                         </Menu.Item>
                                     </Menu.Dropdown>
                                 </Menu>

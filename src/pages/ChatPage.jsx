@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Container, Paper, Grid, Center, Loader, Stack, Text } from '@mantine/core';
 import Navbar from '../components/Navbar.jsx';
 import ChannelsList from '../components/ChannelsList.jsx';
@@ -8,6 +9,8 @@ import { useChannels, useMessages } from '../api/chatApi.js';
 import useUiStore from '../store/uiStore.js';
 
 const ChatPage = () => {
+    const { t } = useTranslation();
+
     const {
         data: channels = [],
         isLoading: isChannelsLoading,
@@ -33,7 +36,7 @@ const ChatPage = () => {
     if (isChannelsError || isMessagesError) {
         return (
             <Center h="100vh">
-                <Text c="red">Ошибка загрузки данных. Попробуйте обновить страницу.</Text>
+                <Text c="red">{t('chat.loadError')}</Text>
             </Center>
         );
     }

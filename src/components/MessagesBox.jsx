@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Stack, Box, Text, ScrollArea, TextInput, ActionIcon, Group } from '@mantine/core';
 import { IconSend } from '@tabler/icons-react';
 import { useSendMessage } from '../api/chatApi.js';
 import useAuthStore from '../store/authStore.js';
 
 const MessagesBox = ({ currentChannel, messages }) => {
+    const { t } = useTranslation();
     const [body, setBody] = useState('');
     const [sendError, setSendError] = useState(null);
     const username = useAuthStore((state) => state.username);
@@ -13,12 +15,10 @@ const MessagesBox = ({ currentChannel, messages }) => {
     const inputRef = useRef(null);
     const viewportRef = useRef(null);
 
-    // Ставим фокус в поле ввода при смене канала и после отправки сообщения
     useEffect(() => {
         inputRef.current?.focus();
     }, [currentChannel?.id, isPending]);
 
-    // Автоскролл вниз при появлении новых сообщений или переключении канала
     useEffect(() => {
         if (viewportRef.current) {
             viewportRef.current.scrollTo({
@@ -43,21 +43,19 @@ const MessagesBox = ({ currentChannel, messages }) => {
             });
             setBody('');
         } catch (error) {
-            setSendError('Ошибка сети. Не удалось отправить сообщение.');
+            setSendError(t('chat.sendError'));
         }
     };
 
     return (
         <Stack h="100%" gap={0} style={{ minWidth: 0 }}>
-            {/* Заголовок активного канала */}
             <Box p="md" bg="gray.0" style={{ borderBottom: '1px solid var(--mantine-color-gray-3)' }}>
                 <Text fw={700} truncate># {currentChannel?.name}</Text>
                 <Text size="xs" c="dimmed">
-                    Сообщений: {messages.length}
+                    {t('chat.messagesCount', { count: messages.length })}
                 </Text>
             </Box>
 
-            {/* Список сообщений */}
             <ScrollArea flex={1} p="md" viewportRef={viewportRef}>
                 <Stack gap="xs">
                     {messages.map((msg) => (
@@ -69,7 +67,6 @@ const MessagesBox = ({ currentChannel, messages }) => {
                 </Stack>
             </ScrollArea>
 
-            {/* Форма ввода нового сообщения */}
             <Box p="md" style={{ borderTop: '1px solid var(--mantine-color-gray-3)' }}>
                 <form onSubmit={handleSubmit}>
                     <Group gap="xs" align="flex-start">
@@ -78,8 +75,8 @@ const MessagesBox = ({ currentChannel, messages }) => {
                             flex={1}
                             value={body}
                             onChange={(e) => setBody(e.target.value)}
-                            placeholder="Введите сообщение..."
-                            aria-label="Новое сообщение"
+                            placeholder={t('chat.newMessagePlaceholder')}
+                            aria-label={t('chat.newMessageAria')}
                             disabled={isPending}
                             error={sendError}
                         />
@@ -87,7 +84,7 @@ const MessagesBox = ({ currentChannel, messages }) => {
                             type="submit"
                             size={36}
                             variant="filled"
-                            aria-label="Отправить"
+                            aria-label={t('chat.sendAria')}
                             loading={isPending}
                             disabled={!body.trim() || isPending}
                         >
