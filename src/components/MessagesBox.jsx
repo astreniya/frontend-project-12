@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import leoProfanity from 'leo-profanity';
 import { Stack, Box, Text, ScrollArea, TextInput, ActionIcon, Group } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconSend } from '@tabler/icons-react';
@@ -35,10 +36,11 @@ const MessagesBox = ({ currentChannel, messages }) => {
         if (!trimmedBody || !currentChannel) return;
 
         setSendError(null);
+        const cleanedBody = leoProfanity.clean(trimmedBody);
 
         try {
             await sendMessage({
-                body: trimmedBody,
+                body: cleanedBody,
                 channelId: currentChannel.id,
                 username,
             });

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import leoProfanity from 'leo-profanity';
 import { Modal, TextInput, Button, Group, Stack } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
@@ -23,7 +24,8 @@ const AddChannelModal = ({ opened, onClose }) => {
                 if (trimmed.length < 3 || trimmed.length > 20) {
                     return t('validation.range3to20');
                 }
-                if (channelNames.includes(trimmed)) {
+                const cleaned = leoProfanity.clean(trimmed);
+                if (channelNames.includes(trimmed) || channelNames.includes(cleaned)) {
                     return t('validation.unique');
                 }
                 return null;
@@ -39,8 +41,9 @@ const AddChannelModal = ({ opened, onClose }) => {
     }, [opened]);
 
     const handleSubmit = async (values) => {
+        const cleanedName = leoProfanity.clean(values.name.trim());
         try {
-            const createdChannel = await addChannel(values.name.trim());
+            const createdChannel = await addChannel(cleanedName);
             setCurrentChannelId(createdChannel.id);
             notifications.show({
                 message: t('notifications.channelCreated'),

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import leoProfanity from 'leo-profanity';
 import { Modal, TextInput, Button, Group, Stack } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
@@ -23,7 +24,8 @@ const RenameChannelModal = ({ opened, onClose, channel }) => {
                 if (trimmed.length < 3 || trimmed.length > 20) {
                     return t('validation.range3to20');
                 }
-                if (channelNames.includes(trimmed)) {
+                const cleaned = leoProfanity.clean(trimmed);
+                if (channelNames.includes(trimmed) || channelNames.includes(cleaned)) {
                     return t('validation.unique');
                 }
                 return null;
@@ -41,8 +43,9 @@ const RenameChannelModal = ({ opened, onClose, channel }) => {
 
     const handleSubmit = async (values) => {
         if (!channel) return;
+        const cleanedName = leoProfanity.clean(values.name.trim());
         try {
-            await renameChannel({ id: channel.id, name: values.name.trim() });
+            await renameChannel({ id: channel.id, name: cleanedName });
             notifications.show({
                 message: t('notifications.channelRenamed'),
                 color: 'green',
