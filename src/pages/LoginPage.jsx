@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import { useForm } from '@mantine/form';
 import {
@@ -11,7 +11,10 @@ import {
     Container,
     Stack,
     Text,
+    Anchor,
+    Divider,
 } from '@mantine/core';
+import Navbar from '../components/Navbar.jsx';
 import useAuthStore from '../store/authStore.js';
 import routes from '../routes.js';
 
@@ -53,44 +56,58 @@ const LoginPage = () => {
     };
 
     return (
-        <Container size={420} my={60}>
-            <Title ta="center">Войти</Title>
+        <Stack h="100vh" gap={0} bg="gray.1">
+            <Navbar />
+            <Container size={420} my="auto" w="100%">
+                <Paper withBorder shadow="md" p={30} radius="md">
+                    <Title order={2} ta="center" mb="lg">
+                        Войти
+                    </Title>
 
-            <Paper withBorder shadow="md" p={30} mt={30} radius="md">
-                <form onSubmit={form.onSubmit(handleSubmit)}>
-                    <Stack>
-                        <TextInput
-                            ref={inputRef}
-                            label="Ваш ник"
-                            placeholder="Введите имя пользователя"
-                            required
-                            error={authFailed}
-                            disabled={isSubmitting}
-                            {...form.getInputProps('username')}
-                        />
+                    <form onSubmit={form.onSubmit(handleSubmit)}>
+                        <Stack>
+                            <TextInput
+                                ref={inputRef}
+                                label="Ваш ник"
+                                placeholder="Введите имя пользователя"
+                                required
+                                error={authFailed}
+                                disabled={isSubmitting}
+                                {...form.getInputProps('username')}
+                            />
 
-                        <PasswordInput
-                            label="Пароль"
-                            placeholder="Введите пароль"
-                            required
-                            error={authFailed}
-                            disabled={isSubmitting}
-                            {...form.getInputProps('password')}
-                        />
+                            <PasswordInput
+                                label="Пароль"
+                                placeholder="Введите пароль"
+                                required
+                                error={authFailed}
+                                disabled={isSubmitting}
+                                {...form.getInputProps('password')}
+                            />
 
-                        {authFailed && (
-                            <Text c="red" size="sm">
-                                Неверные имя пользователя или пароль
-                            </Text>
-                        )}
+                            {authFailed && (
+                                <Text c="red" size="sm">
+                                    Неверные имя пользователя или пароль
+                                </Text>
+                            )}
 
-                        <Button type="submit" fullWidth mt="md" loading={isSubmitting}>
-                            Войти
-                        </Button>
-                    </Stack>
-                </form>
-            </Paper>
-        </Container>
+                            <Button type="submit" fullWidth mt="md" loading={isSubmitting}>
+                                Войти
+                            </Button>
+                        </Stack>
+                    </form>
+
+                    <Divider my="lg" />
+
+                    <Text ta="center" size="sm">
+                        Нет аккаунта?{' '}
+                        <Anchor component={Link} to={routes.pages.signup}>
+                            Регистрация
+                        </Anchor>
+                    </Text>
+                </Paper>
+            </Container>
+        </Stack>
     );
 };
 
