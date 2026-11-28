@@ -37,12 +37,11 @@ const ChannelsList = ({ channels }) => {
                                     color={color}
                                     justify="flex-start"
                                     fullWidth
+                                    leftSection="#"
                                     onClick={() => setCurrentChannelId(channel.id)}
                                     styles={{ label: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }}
                                 >
-                                    <span>#</span>
-                                    {' '}
-                                    <span>{channel.name}</span>
+                                    {channel.name}
                                 </Button>
                             );
                         }
@@ -54,13 +53,12 @@ const ChannelsList = ({ channels }) => {
                                     color={color}
                                     justify="flex-start"
                                     flex={1}
+                                    leftSection="#"
                                     style={{ overflow: 'hidden' }}
                                     onClick={() => setCurrentChannelId(channel.id)}
                                     styles={{ label: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }}
                                 >
-                                    <span>#</span>
-                                    {' '}
-                                    <span>{channel.name}</span>
+                                    {channel.name}
                                 </Button>
 
                                 <Menu position="bottom-end" withinPortal>
