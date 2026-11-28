@@ -81,7 +81,6 @@ const LoginPage = () => {
                                 ref={inputRef}
                                 label={t('login.username')}
                                 placeholder={t('login.usernamePlaceholder')}
-                                required
                                 error={authFailed}
                                 disabled={isSubmitting}
                                 {...form.getInputProps('username')}
@@ -90,7 +89,6 @@ const LoginPage = () => {
                             <PasswordInput
                                 label={t('login.password')}
                                 placeholder={t('login.passwordPlaceholder')}
-                                required
                                 error={authFailed}
                                 disabled={isSubmitting}
                                 {...form.getInputProps('password')}
