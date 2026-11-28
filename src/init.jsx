@@ -1,9 +1,10 @@
 import React from 'react';
 import i18next from 'i18next';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
-import { MantineProvider } from '@mantine/core';
+import { MantineProvider, Center, Text } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import * as Sentry from '@sentry/react';
 import leoProfanity from 'leo-profanity';
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
@@ -12,7 +13,18 @@ import resources from './locales/index.js';
 import useUiStore from './store/uiStore.js';
 
 const init = async (socket) => {
-    // Настраиваем фильтр нецензурной лексики для английского и русского языков
+    const sentryDsn = import.meta.env.VITE_SENTRY_DSN;
+
+    if (sentryDsn) {
+        Sentry.init({
+            dsn: sentryDsn,
+            integrations: [
+                Sentry.browserTracingIntegration(),
+            ],
+            tracesSampleRate: 1.0,
+        });
+    }
+
     leoProfanity.clearList();
     leoProfanity.add(leoProfanity.getDictionary('en'));
     leoProfanity.add(leoProfanity.getDictionary('ru'));
@@ -67,14 +79,22 @@ const init = async (socket) => {
     });
 
     return (
-        <I18nextProvider i18n={i18n}>
-            <QueryClientProvider client={queryClient}>
-                <MantineProvider>
-                    <Notifications position="top-right" />
-                    <App />
-                </MantineProvider>
-            </QueryClientProvider>
-        </I18nextProvider>
+        <Sentry.ErrorBoundary
+            fallback={(
+                <Center h="100vh">
+                    <Text c="red">{i18n.t('chat.loadError')}</Text>
+                </Center>
+            )}
+        >
+            <I18nextProvider i18n={i18n}>
+                <QueryClientProvider client={queryClient}>
+                    <MantineProvider>
+                        <Notifications position="top-right" />
+                        <App />
+                    </MantineProvider>
+                </QueryClientProvider>
+            </I18nextProvider>
+        </Sentry.ErrorBoundary>
     );
 };
 
