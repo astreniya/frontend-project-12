@@ -46,4 +46,26 @@ export const useSendMessage = () => useMutation({
     },
 });
 
+export const useAddChannel = () => useMutation({
+    mutationFn: async (name) => {
+        const { data } = await apiClient.post(routes.channelsPath(), { name });
+        return data;
+    },
+});
+
+export const useRemoveChannel = () => useMutation({
+    mutationFn: async (id) => {
+        const { data } = await apiClient.delete(routes.channelPath(id));
+        return data;
+    },
+});
+
+export const useRenameChannel = () => useMutation({
+    mutationFn: async ({ id, name }) => {
+        const { data } = await apiClient.patch(routes.channelPath(id), { name });
+        return data;
+    },
+});
+
+
 export default apiClient;

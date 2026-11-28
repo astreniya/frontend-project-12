@@ -13,12 +13,12 @@ const MessagesBox = ({ currentChannel, messages }) => {
     const inputRef = useRef(null);
     const viewportRef = useRef(null);
 
-    // Ставим фокус в поле ввода при смене канала и после отправки
+    // Ставим фокус в поле ввода при смене канала и после отправки сообщения
     useEffect(() => {
         inputRef.current?.focus();
     }, [currentChannel?.id, isPending]);
 
-    // Автоскролл вниз при появлении новых сообщений
+    // Автоскролл вниз при появлении новых сообщений или переключении канала
     useEffect(() => {
         if (viewportRef.current) {
             viewportRef.current.scrollTo({
@@ -26,7 +26,7 @@ const MessagesBox = ({ currentChannel, messages }) => {
                 behavior: 'smooth',
             });
         }
-    }, [messages.length]);
+    }, [messages.length, currentChannel?.id]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -48,10 +48,10 @@ const MessagesBox = ({ currentChannel, messages }) => {
     };
 
     return (
-        <Stack h="100%" gap={0}>
+        <Stack h="100%" gap={0} style={{ minWidth: 0 }}>
             {/* Заголовок активного канала */}
             <Box p="md" bg="gray.0" style={{ borderBottom: '1px solid var(--mantine-color-gray-3)' }}>
-                <Text fw={700}># {currentChannel?.name}</Text>
+                <Text fw={700} truncate># {currentChannel?.name}</Text>
                 <Text size="xs" c="dimmed">
                     Сообщений: {messages.length}
                 </Text>
@@ -61,7 +61,7 @@ const MessagesBox = ({ currentChannel, messages }) => {
             <ScrollArea flex={1} p="md" viewportRef={viewportRef}>
                 <Stack gap="xs">
                     {messages.map((msg) => (
-                        <Box key={msg.id} style={{ wordBreak: 'break-word' }}>
+                        <Box key={msg.id} style={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }}>
                             <Text span fw={700}>{msg.username}: </Text>
                             <Text span>{msg.body}</Text>
                         </Box>

@@ -1,17 +1,23 @@
 import React from 'react';
-import { Stack, Group, Text, Button, ActionIcon, ScrollArea } from '@mantine/core';
-import { IconPlus } from '@tabler/icons-react';
+import { Stack, Group, Text, Button, ActionIcon, ScrollArea, Menu } from '@mantine/core';
+import { IconPlus, IconChevronDown, IconTrash, IconEdit } from '@tabler/icons-react';
 import useUiStore from '../store/uiStore.js';
 
 const ChannelsList = ({ channels }) => {
     const currentChannelId = useUiStore((state) => state.currentChannelId);
     const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId);
+    const openModal = useUiStore((state) => state.openModal);
 
     return (
         <Stack h="100%" p="md" bg="gray.0" style={{ borderRight: '1px solid var(--mantine-color-gray-3)' }}>
             <Group justify="space-between" px="xs">
                 <Text fw={700} size="sm">Каналы</Text>
-                <ActionIcon variant="outline" size="sm" aria-label="Добавить канал">
+                <ActionIcon
+                    variant="outline"
+                    size="sm"
+                    aria-label="Добавить канал"
+                    onClick={() => openModal('adding')}
+                >
                     <IconPlus size={14} />
                 </ActionIcon>
             </Group>
@@ -20,17 +26,68 @@ const ChannelsList = ({ channels }) => {
                 <Stack gap={4}>
                     {channels.map((channel) => {
                         const isActive = channel.id === currentChannelId;
+                        const variant = isActive ? 'filled' : 'subtle';
+                        const color = isActive ? 'gray' : 'dark';
+
+                        if (!channel.removable) {
+                            return (
+                                <Button
+                                    key={channel.id}
+                                    variant={variant}
+                                    color={color}
+                                    justify="flex-start"
+                                    fullWidth
+                                    onClick={() => setCurrentChannelId(channel.id)}
+                                    styles={{ label: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }}
+                                >
+                                    # {channel.name}
+                                </Button>
+                            );
+                        }
+
                         return (
-                            <Button
-                                key={channel.id}
-                                variant={isActive ? 'filled' : 'subtle'}
-                                color={isActive ? 'gray' : 'dark'}
-                                justify="flex-start"
-                                fullWidth
-                                onClick={() => setCurrentChannelId(channel.id)}
-                            >
-                                # {channel.name}
-                            </Button>
+                            <Button.Group key={channel.id} w="100%">
+                                <Button
+                                    variant={variant}
+                                    color={color}
+                                    justify="flex-start"
+                                    flex={1}
+                                    style={{ overflow: 'hidden' }}
+                                    onClick={() => setCurrentChannelId(channel.id)}
+                                    styles={{ label: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }}
+                                >
+                                    # {channel.name}
+                                </Button>
+
+                                <Menu position="bottom-end" withinPortal>
+                                    <Menu.Target>
+                                        <Button
+                                            variant={variant}
+                                            color={color}
+                                            px="xs"
+                                            aria-label="Управление каналом"
+                                        >
+                                            <IconChevronDown size={14} />
+                                        </Button>
+                                    </Menu.Target>
+
+                                    <Menu.Dropdown>
+                                        <Menu.Item
+                                            color="red"
+                                            leftSection={<IconTrash size={14} />}
+                                            onClick={() => openModal('removing', channel)}
+                                        >
+                                            Удалить
+                                        </Menu.Item>
+                                        <Menu.Item
+                                            leftSection={<IconEdit size={14} />}
+                                            onClick={() => openModal('renaming', channel)}
+                                        >
+                                            Переименовать
+                                        </Menu.Item>
+                                    </Menu.Dropdown>
+                                </Menu>
+                            </Button.Group>
                         );
                     })}
                 </Stack>

@@ -3,12 +3,23 @@ import { Container, Paper, Grid, Center, Loader, Stack, Text } from '@mantine/co
 import Navbar from '../components/Navbar.jsx';
 import ChannelsList from '../components/ChannelsList.jsx';
 import MessagesBox from '../components/MessagesBox.jsx';
+import ChannelModals from '../components/modals/ChannelModals.jsx';
 import { useChannels, useMessages } from '../api/chatApi.js';
 import useUiStore from '../store/uiStore.js';
 
 const ChatPage = () => {
-    const { data: channels = [], isLoading: isChannelsLoading, isError: isChannelsError } = useChannels();
-    const { data: messages = [], isLoading: isMessagesLoading, isError: isMessagesError } = useMessages();
+    const {
+        data: channels = [],
+        isLoading: isChannelsLoading,
+        isError: isChannelsError,
+    } = useChannels();
+
+    const {
+        data: messages = [],
+        isLoading: isMessagesLoading,
+        isError: isMessagesError,
+    } = useMessages();
+
     const currentChannelId = useUiStore((state) => state.currentChannelId);
 
     if (isChannelsLoading || isMessagesLoading) {
@@ -27,7 +38,7 @@ const ChatPage = () => {
         );
     }
 
-    const currentChannel = channels.find((ch) => ch.id === currentChannelId) || channels[0];
+    const currentChannel = channels.find((ch) => ch.id === currentChannelId) || channels;
     const channelMessages = messages.filter((msg) => msg.channelId === currentChannel?.id);
 
     return (
@@ -36,15 +47,16 @@ const ChatPage = () => {
             <Container size="xl" py="md" flex={1} w="100%" style={{ overflow: 'hidden' }}>
                 <Paper withBorder shadow="sm" h="100%" style={{ overflow: 'hidden' }}>
                     <Grid h="100%" gutter={0} styles={{ inner: { height: '100%' } }}>
-                        <Grid.Col span={{ base: 4, sm: 3 }} h="100%">
+                        <Grid.Col span={{ base: 4, sm: 3 }} h="100%" style={{ minWidth: 0 }}>
                             <ChannelsList channels={channels} />
                         </Grid.Col>
-                        <Grid.Col span={{ base: 8, sm: 9 }} h="100%">
+                        <Grid.Col span={{ base: 8, sm: 9 }} h="100%" style={{ minWidth: 0 }}>
                             <MessagesBox currentChannel={currentChannel} messages={channelMessages} />
                         </Grid.Col>
                     </Grid>
                 </Paper>
             </Container>
+            <ChannelModals />
         </Stack>
     );
 };
