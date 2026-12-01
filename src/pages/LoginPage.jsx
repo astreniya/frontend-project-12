@@ -2,7 +2,9 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
+import * as yup from 'yup';
 import { useForm } from '@mantine/form';
+import { yupResolver } from 'mantine-form-yup-resolver';
 import {
     TextInput,
     PasswordInput,
@@ -38,11 +40,22 @@ const LoginPage = () => {
         }
     }, [authFailed]);
 
+    const validationSchema = yup.object().shape({
+        username: yup
+            .string()
+            .trim()
+            .required(t('validation.required')),
+        password: yup
+            .string()
+            .required(t('validation.required')),
+    });
+
     const form = useForm({
         initialValues: {
             username: '',
             password: '',
         },
+        validate: yupResolver(validationSchema),
     });
 
     const handleSubmit = async (values) => {
@@ -81,17 +94,17 @@ const LoginPage = () => {
                                 ref={inputRef}
                                 label={t('login.username')}
                                 placeholder={t('login.usernamePlaceholder')}
-                                error={authFailed}
                                 disabled={isSubmitting}
                                 {...form.getInputProps('username')}
+                                error={form.errors.username || authFailed}
                             />
 
                             <PasswordInput
                                 label={t('login.password')}
                                 placeholder={t('login.passwordPlaceholder')}
-                                error={authFailed}
                                 disabled={isSubmitting}
                                 {...form.getInputProps('password')}
+                                error={form.errors.password || authFailed}
                             />
 
                             {authFailed && (
